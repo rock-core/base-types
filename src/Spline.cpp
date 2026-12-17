@@ -362,6 +362,33 @@ void SplineBase::interpolate(std::vector<double> const& points,
     interpolate(points, tmp, parameters, coord_types);
 }
 
+SplineBase SplineBase::constant(std::vector<double> const& point,
+    double start_param, double end_param)
+{
+    if (point.empty()) {
+        throw std::invalid_argument("point must not be empty");
+    }
+    if (end_param <= start_param) {
+        throw std::invalid_argument("end_param must be greater than start_param");
+    }
+
+    std::vector<double> derivatives(point.size(), 0.0);
+    std::vector<double> coordinates;
+    coordinates.insert(coordinates.end(), point.begin(), point.end());
+    coordinates.insert(coordinates.end(), derivatives.begin(), derivatives.end());
+    coordinates.insert(coordinates.end(), point.begin(), point.end());
+    coordinates.insert(coordinates.end(), derivatives.begin(), derivatives.end());
+
+    SplineBase spline(static_cast<int>(point.size()));
+    spline.interpolate(coordinates,
+        std::vector<double>{start_param, end_param},
+        std::vector<CoordinateType>{ORDINARY_POINT,
+            DERIVATIVE_TO_PRIOR,
+            ORDINARY_POINT,
+            DERIVATIVE_TO_PRIOR});
+    return spline;
+}
+
 void SplineBase::printCurveProperties(std::ostream& io)
 {
     io << "CURVE PROPERTIES " << std::endl

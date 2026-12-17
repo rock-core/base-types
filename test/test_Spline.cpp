@@ -118,6 +118,32 @@ BOOST_AUTO_TEST_CASE(test_derive)
     }
 }
 
+BOOST_AUTO_TEST_CASE(test_constant_keeps_the_point_with_zero_derivative)
+{
+    Spline<2> spline = SplineBase::constant({4.2, -1.5}, 1.0, 5.0);
+    Spline<2> derivative = spline.derive(1);
+
+    BOOST_CHECK_CLOSE(1.0, spline.getStartParam(), 1e-3);
+    BOOST_CHECK_CLOSE(5.0, spline.getEndParam(), 1e-3);
+    for (double t : {1.0, 3.0, 5.0}) {
+        BOOST_CHECK_CLOSE(4.2, spline.getPoint(t)(0), 1e-3);
+        BOOST_CHECK_CLOSE(-1.5, spline.getPoint(t)(1), 1e-3);
+        BOOST_CHECK_SMALL(derivative.getPoint(t)(0), 1e-6);
+        BOOST_CHECK_SMALL(derivative.getPoint(t)(1), 1e-6);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_constant_raises_if_the_point_is_empty)
+{
+    BOOST_REQUIRE_THROW(SplineBase::constant({}, 1.0, 5.0), std::invalid_argument);
+}
+
+BOOST_AUTO_TEST_CASE(test_constant_raises_if_end_param_is_not_after_start_param)
+{
+    BOOST_REQUIRE_THROW(SplineBase::constant({4.2}, 2.0, 2.0), std::invalid_argument);
+    BOOST_REQUIRE_THROW(SplineBase::constant({4.2}, 3.0, 2.0), std::invalid_argument);
+}
+
 BOOST_AUTO_TEST_CASE(test_derive_singleton_raises)
 {
     std::vector<double> coordinates;

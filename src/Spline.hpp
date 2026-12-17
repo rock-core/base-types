@@ -140,6 +140,20 @@ namespace geometry {
                 std::vector<double> const& parameterIn  = std::vector<double>(),
                 std::vector<CoordinateType> const& coord_types = std::vector<CoordinateType>() );
 
+        /** Creates a curve that stays at the same point between two parameters
+         *
+         * The curve's derivative is zero at both ends
+         *
+         * @param point the point the curve stays at. Its size defines the
+         *        dimension of the curve
+         * @param start_param the start parameter of the curve
+         * @param end_param the end parameter of the curve
+         * @throws std::invalid_argument if point is empty or end_param is
+         *         not greater than start_param
+         */
+        static SplineBase constant(std::vector<double> const& point,
+                double start_param, double end_param);
+
         /** Tests for intersection between two curves
          */
         bool testIntersection(SplineBase const& other, double resolution = 0.01) const;
